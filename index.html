@@ -196,6 +196,12 @@
   .pw-copy.copied{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:var(--green)}
   .pw-copy svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none}
 
+  .pw-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .pw-row:first-of-type{margin-top:0}
+  .pw-step{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(245,166,35,.14);border:1px solid rgba(245,166,35,.4);color:var(--amber);font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .pw-row .pw-val{flex:1;font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:1.05rem;font-weight:700;color:var(--amber);letter-spacing:.04em}
+  .pw-row .pw-copy{flex:none}
+
   .modal-actions{display:flex;gap:12px;flex-wrap:wrap}
   .modal-actions .btn{flex:1;justify-content:center;padding:14px 20px;font-size:.92rem;min-width:180px}
   .btn-go{background:linear-gradient(180deg,#f7b13d,#e8940f);color:#1a1205;box-shadow:0 8px 28px rgba(245,166,35,.28)}
@@ -486,14 +492,29 @@
 
     <div class="pw-block">
       <div>
-        <div class="pw-label">Пароль от архива</div>
-        <div class="pw-val" id="archivePw">xeno</div>
+        <div class="pw-label">Пароль от архива (2 уровня)</div>
+        <div class="pw-row">
+          <span class="pw-step">1</span>
+          <span class="pw-val" id="pw1">123</span>
+          <button class="pw-copy" type="button" data-copy="pw1">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span>Скопировать</span>
+          </button>
+        </div>
+        <div class="pw-row">
+          <span class="pw-step">2</span>
+          <span class="pw-val" id="pw2">xeno</span>
+          <button class="pw-copy" type="button" data-copy="pw2">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            <span>Скопировать</span>
+          </button>
+        </div>
       </div>
-      <button class="pw-copy" type="button" id="copyPw">
-        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-        <span>Скопировать</span>
-      </button>
     </div>
+
+    <p class="modal-note" style="margin-top:-10px;margin-bottom:22px;text-align:left;color:var(--gray-2);font-size:.8rem;line-height:1.5">
+      Архив защищён дважды: сначала введите пароль <b style="color:var(--amber)">123</b>, затем — <b style="color:var(--amber)">xeno</b>.
+    </p>
 
     <div class="modal-actions">
       <a class="btn btn-go" href="https://dropmefiles.com/2UWtq" target="_blank" rel="noopener">
@@ -598,33 +619,34 @@
     if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
   });
 
-  const copyBtn = document.getElementById('copyPw');
-  const pwVal = document.getElementById('archivePw');
-  copyBtn.addEventListener('click', async () => {
-    const text = pwVal.textContent.trim();
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+  document.querySelectorAll('.pw-copy[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copy);
+      const text = target.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const span = btn.querySelector('span');
+        btn.classList.add('copied');
+        span.textContent = 'Скопировано';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          span.textContent = 'Скопировать';
+        }, 1800);
+      } catch (err) {
+        target.focus();
       }
-      const span = copyBtn.querySelector('span');
-      copyBtn.classList.add('copied');
-      span.textContent = 'Скопировано';
-      setTimeout(() => {
-        copyBtn.classList.remove('copied');
-        span.textContent = 'Скопировать';
-      }, 1800);
-    } catch (err) {
-      pwVal.focus();
-    }
+    });
   });
 </script>
 </body>
